@@ -10,6 +10,7 @@ import ShareRegiMemoField from "./ShareRegiMemoField";
 import AssigneeField from "./AssigneeField";
 import EnrichButton from "./EnrichButton";
 import DeleteLeadButton from "./DeleteLeadButton";
+import LeadInfoEditor from "./LeadInfoEditor";
 
 const PHASE_SELECT_STYLE: Record<string, string> = {
   未活動: "bg-zinc-100 text-zinc-600",
@@ -299,6 +300,7 @@ function LeadListRow({
   canEdit: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [editingInfo, setEditingInfo] = useState(false);
   const rowStyle = PHASE_ROW_STYLE[lead.ステータス] ?? "hover:bg-brand-light/60";
 
   return (
@@ -329,6 +331,21 @@ function LeadListRow({
               >
                 HubSpot{lead.HubSpot連携}
               </span>
+            )}
+            {canEdit && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setOpen(true);
+                  setEditingInfo(true);
+                }}
+                aria-label="基本情報を編集"
+                title="医療機関名・種別・地域・電話番号などを編集"
+                className="ml-1.5 rounded px-1 text-xs text-foreground/40 hover:bg-zinc-100 hover:text-brand"
+              >
+                ✎
+              </button>
             )}
           </span>
           <div className="text-xs text-foreground/50">
@@ -366,6 +383,9 @@ function LeadListRow({
         >
           <div className="grid gap-4 md:grid-cols-3">
             <div className="flex flex-col gap-2 text-sm">
+              {canEdit && (
+                <LeadInfoEditor lead={lead} editing={editingInfo} onEditingChange={setEditingInfo} />
+              )}
               <div className="flex items-center justify-between gap-4">
                 <span className="text-foreground/50">担当者</span>
                 {canEdit ? (

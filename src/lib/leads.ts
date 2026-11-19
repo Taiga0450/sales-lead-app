@@ -39,6 +39,10 @@ export const LEAD_HEADERS = [
 export type LeadField = (typeof LEAD_HEADERS)[number];
 export type LeadRow = Record<LeadField, string>;
 
+/** 一覧・詳細の「基本情報を編集」で書き換えられる項目。 */
+export const EDITABLE_INFO_FIELDS = ["医療機関名", "種別", "電話番号", "地域", "住所", "メールアドレス"] as const;
+export type EditableInfoField = (typeof EDITABLE_INFO_FIELDS)[number];
+
 /**
  * フェーズは営業の進行段階を表す。架電の有無は独立した「架電日」で管理する。
  */

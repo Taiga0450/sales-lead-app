@@ -1310,6 +1310,8 @@ export async function updateLead(
   accessToken: string,
   id: string,
   patch: Partial<LeadRow>,
+  /** raw: true なら入力どおりの文字として書き込む（電話番号の先頭0や「=」始まりを保つ）。 */
+  options: { raw?: boolean } = {},
 ): Promise<LeadRow> {
   const { spreadsheetId, sheetTitle } = await ensureSpreadsheet(accessToken);
   const sheets = getSheets(accessToken);
@@ -1335,7 +1337,7 @@ export async function updateLead(
   if (data.length > 0) {
     await sheets.spreadsheets.values.batchUpdate({
       spreadsheetId,
-      requestBody: { valueInputOption: "USER_ENTERED", data },
+      requestBody: { valueInputOption: options.raw ? "RAW" : "USER_ENTERED", data },
     });
   }
 

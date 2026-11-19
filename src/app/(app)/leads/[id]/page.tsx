@@ -12,6 +12,7 @@ import AssigneeField from "@/components/AssigneeField";
 import EnrichButton from "@/components/EnrichButton";
 import DeleteLeadButton from "@/components/DeleteLeadButton";
 import LeadNameField from "@/components/LeadNameField";
+import LeadInfoEditor from "@/components/LeadInfoEditor";
 
 export default async function LeadDetailPage(props: PageProps<"/leads/[id]">) {
   const { id } = await props.params;
@@ -65,6 +66,11 @@ export default async function LeadDetailPage(props: PageProps<"/leads/[id]">) {
         <div className="flex flex-col gap-4 lg:col-span-1">
           <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
             <h2 className="mb-3 font-bold">基本情報</h2>
+            {!isShareRegi && (
+              <div className="mb-3 flex flex-col">
+                <LeadInfoEditor lead={lead} />
+              </div>
+            )}
             <dl className="flex flex-col gap-2 text-sm">
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-foreground/50">担当者</dt>
