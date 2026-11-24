@@ -6,6 +6,7 @@ import {
   type DealStage,
   type DealStageOrLost,
   type DealType,
+  type SalesRegion,
 } from "./dealHearing";
 
 export { HEARING_CATEGORIES };
@@ -752,7 +753,7 @@ export async function upsertHearingDeal(
   return updated;
 }
 
-export type SalesRegion = "関東" | "大阪";
+export type { SalesRegion };
 
 /**
  * 集計対象の営業担当者。HubSpotのownerIdと地域の対応表。

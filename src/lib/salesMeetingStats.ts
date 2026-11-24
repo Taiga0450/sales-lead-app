@@ -1,9 +1,12 @@
-import { DEAL_STAGES, DEAL_OWNERS, LOST_STAGE, fiscalHalfOf, type HearingListItem, type DealStageOrLost } from "./dealHearing";
+import { DEAL_STAGES, LOST_STAGE, fiscalHalfOf, ownersOf, type HearingListItem, type DealStageOrLost } from "./dealHearing";
 import { fiscalQuarterOf, fiscalQuarterLabel } from "./callStats";
+
+/** 営業定例ミーティング画面が対象にする担当者。今は関東（森・富田）のみ。 */
+const MEETING_OWNERS: readonly string[] = ownersOf("関東");
 
 /** 営業定例ミーティング画面が対象にする担当者（森・富田）だけに絞り込む。 */
 export function filterToSalesOwners(items: HearingListItem[]): HearingListItem[] {
-  return items.filter((item) => (DEAL_OWNERS as readonly string[]).includes(item.ownerName));
+  return items.filter((item) => MEETING_OWNERS.includes(item.ownerName));
 }
 
 /** "YYYY-MM-DD" を "M/D" 表記にする（見出し表示用）。 */
@@ -93,7 +96,7 @@ function buildBreakdown(items: HearingListItem[], key: string, label: string): P
     label,
     items: sortByFirstMeetingDate(items),
     overall: phaseCountRow(items),
-    byOwner: DEAL_OWNERS.map((owner) => ({ owner, ...phaseCountRow(items.filter((item) => item.ownerName === owner)) })),
+    byOwner: MEETING_OWNERS.map((owner) => ({ owner, ...phaseCountRow(items.filter((item) => item.ownerName === owner)) })),
   };
 }
 

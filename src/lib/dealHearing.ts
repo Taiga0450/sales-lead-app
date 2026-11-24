@@ -57,8 +57,41 @@ export type DealStageOrLost = DealStage | typeof LOST_STAGE | "";
 export const DEAL_TYPES = ["新規", "アップセル"] as const;
 export type DealType = (typeof DEAL_TYPES)[number];
 
-/** 商談報告×Hubspot画面の「取引担当者」選択肢。今のところ森・富田の2名のみ。 */
-export const DEAL_OWNERS = ["森", "富田"] as const;
+/** 営業の地域。担当者ごとにどちらかに属する。 */
+export const SALES_REGIONS = ["関東", "大阪"] as const;
+export type SalesRegion = (typeof SALES_REGIONS)[number];
+
+/** 商談報告×Hubspot画面の「取引担当者」選択肢と、その担当者の地域（関東：森・富田、大阪：松本・松長）。 */
+export const OWNER_REGION = {
+  森: "関東",
+  富田: "関東",
+  松本: "大阪",
+  松長: "大阪",
+} as const satisfies Record<string, SalesRegion>;
+export type DealOwner = keyof typeof OWNER_REGION;
+export const DEAL_OWNERS = Object.keys(OWNER_REGION) as DealOwner[];
+
+/** 指定した地域の担当者。 */
+export function ownersOf(region: SalesRegion): DealOwner[] {
+  return DEAL_OWNERS.filter((o) => OWNER_REGION[o] === region);
+}
+
+/** 担当者名（シート上の短い表記）の地域。担当者が未設定・一覧にない場合はnull。 */
+export function regionOfOwner(ownerName: string): SalesRegion | null {
+  return ownerName in OWNER_REGION ? OWNER_REGION[ownerName as DealOwner] : null;
+}
+
+/**
+ * ログインした人のメールアドレス → 地域。商談報告などで最初に表示する地域に使う
+ * （切り替えれば誰でも両方の地域を見られる）。ここに載っていない人は関東で表示する。
+ */
+const REGION_BY_EMAIL: Record<string, SalesRegion> = {
+  "t.mori@oncall-japan.com": "関東",
+};
+
+export function regionOfEmail(email: string | null | undefined): SalesRegion {
+  return REGION_BY_EMAIL[(email ?? "").toLowerCase()] ?? "関東";
+}
 
 /**
  * 商談報告×Hubspot画面の一覧に表示する1件分。HubSpotの実データ（source: "hubspot"）と、

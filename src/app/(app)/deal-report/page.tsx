@@ -1,7 +1,7 @@
 import { requirePageSession } from "@/lib/session";
 import { HEARING_OWNERS } from "@/lib/hubspot";
-import { getHearingItems, getCurrentHalfKantoTarget } from "@/lib/dealReportData";
-import type { HearingListItem } from "@/lib/dealHearing";
+import { getHearingItems, getCurrentHalfTargets } from "@/lib/dealReportData";
+import { regionOfEmail, type HearingListItem, type SalesRegion } from "@/lib/dealHearing";
 import DealReportBoard from "@/components/DealReportBoard";
 
 export default async function DealReportPage() {
@@ -10,10 +10,10 @@ export default async function DealReportPage() {
 
   let items: HearingListItem[] = [];
   let error: string | null = null;
-  let currentHalfTarget = 0;
+  let currentHalfTargets: Record<SalesRegion, number> = { 関東: 0, 大阪: 0 };
 
   try {
-    currentHalfTarget = await getCurrentHalfKantoTarget(accessToken);
+    currentHalfTargets = await getCurrentHalfTargets(accessToken);
   } catch (err) {
     console.error("target fetch failed", err);
   }
@@ -37,7 +37,12 @@ export default async function DealReportPage() {
       {error ? (
         <p className="rounded-2xl border border-border bg-surface p-6 text-sm text-foreground/40 shadow-sm">{error}</p>
       ) : (
-        <DealReportBoard items={items} owners={HEARING_OWNERS} currentHalfTarget={currentHalfTarget} />
+        <DealReportBoard
+          items={items}
+          owners={HEARING_OWNERS}
+          currentHalfTargets={currentHalfTargets}
+          initialRegion={regionOfEmail(session.user?.email)}
+        />
       )}
     </div>
   );

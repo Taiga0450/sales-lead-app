@@ -1,6 +1,6 @@
 import { getHearingDealsByIds } from "./hubspot";
 import { listDealHearings, listSalesTargets } from "./google/sheets";
-import { dealHearingRowToListItem, fiscalHalfRange, type HearingListItem } from "./dealHearing";
+import { dealHearingRowToListItem, fiscalHalfRange, type HearingListItem, type SalesRegion } from "./dealHearing";
 
 /**
  * HubSpot側の値が空欄のフィールドだけ、シート側（このアプリで入力・取り込んだデータ）の値で埋める。
@@ -52,18 +52,23 @@ export async function getHearingItems(accessToken: string): Promise<HearingListI
 }
 
 /**
- * 今期（上半期/下半期）の関東目標を、targetsシートから取り出す。商談報告×Hubspot画面・ホーム画面は
- * 森・富田（ともに関東）の商談だけを扱うため、地域は関東固定でよい。同じ期・地域の行が
- * 複数ある場合は最後に登録された行を優先する（他の目標入力箇所と同じ「後勝ち」の方針）。
+ * 今期（上半期/下半期）の地域別の目標を、targetsシートから取り出す（商談報告×Hubspot画面の地域切替用）。
+ * 同じ期・地域の行が複数ある場合は最後に登録された行を優先する（他の目標入力箇所と同じ「後勝ち」の方針）。
  */
-export async function getCurrentHalfKantoTarget(accessToken: string): Promise<number> {
+export async function getCurrentHalfTargets(accessToken: string): Promise<Record<SalesRegion, number>> {
   const targets = await listSalesTargets(accessToken);
   const currentHalf = fiscalHalfRange(new Date());
-  let amount = 0;
+  const amounts: Record<SalesRegion, number> = { 関東: 0, 大阪: 0 };
   for (const t of targets) {
-    if (t.fiscalYear === String(currentHalf.fiscalYear) && t.periodLabel === currentHalf.half && t.region === "関東") {
-      amount = Number(t.targetAmount || 0);
-    }
+    if (t.fiscalYear !== String(currentHalf.fiscalYear) || t.periodLabel !== currentHalf.half) continue;
+    if (t.region === "関東" || t.region === "大阪") amounts[t.region] = Number(t.targetAmount || 0);
   }
-  return amount;
+  return amounts;
+}
+
+/**
+ * 今期の関東目標。ホーム画面・営業会議画面は森・富田（ともに関東）の商談だけを扱うため、地域は関東固定。
+ */
+export async function getCurrentHalfKantoTarget(accessToken: string): Promise<number> {
+  return (await getCurrentHalfTargets(accessToken)).関東;
 }

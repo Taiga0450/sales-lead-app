@@ -11,10 +11,15 @@ import {
   DEAL_OWNERS,
   DEAL_TYPES,
   LOST_STAGE,
+  SALES_REGIONS,
+  ownersOf,
+  regionOfOwner,
   fiscalHalfOf,
   type HearingListItem,
   type HearingCategory,
   type DealType,
+  type DealOwner,
+  type SalesRegion,
 } from "@/lib/dealHearing";
 
 /**
@@ -862,14 +867,28 @@ function AddDealModal({
 }
 
 export default function DealReportBoard({
-  items,
+  items: allItems,
   owners,
-  currentHalfTarget = 0,
+  currentHalfTargets,
+  initialRegion,
 }: {
   items: HearingListItem[];
   owners: Array<{ ownerId: string; name: string }>;
-  currentHalfTarget?: number;
+  currentHalfTargets: Record<SalesRegion, number>;
+  /** 最初に表示する地域（ログインした人の地域）。 */
+  initialRegion: SalesRegion;
 }) {
+  // 地域切替：関東・大阪はその地域の担当者の商談だけ、全体は担当者未設定の商談も含めてすべてを対象にする。
+  // 以下の一覧・集計・目標はすべて選んだ地域の商談（items）で計算する。
+  const [region, setRegion] = useState<SalesRegion | "全体">(initialRegion);
+  const items = useMemo(
+    () => (region === "全体" ? allItems : allItems.filter((d) => regionOfOwner(d.ownerName) === region)),
+    [allItems, region],
+  );
+  const regionOwners: DealOwner[] = region === "全体" ? DEAL_OWNERS : ownersOf(region);
+  const currentHalfTarget =
+    region === "全体" ? currentHalfTargets.関東 + currentHalfTargets.大阪 : currentHalfTargets[region];
+
   const router = useRouter();
   const [addPrefill, setAddPrefill] = useState<{ dealname: string; companyId?: string } | null>(null);
   const [search, setSearch] = useState("");
@@ -890,8 +909,14 @@ export default function DealReportBoard({
   // 取引ステージでの絞り込み
   const [stageFilter, setStageFilter] = useState<"" | (typeof DEAL_STAGES)[number] | typeof LOST_STAGE>("");
 
-  // 取引担当者（森・富田）での絞り込み
-  const [ownerFilter, setOwnerFilter] = useState<"" | (typeof DEAL_OWNERS)[number]>("");
+  // 取引担当者での絞り込み（選択肢は選んだ地域の担当者のみ）
+  const [ownerFilter, setOwnerFilter] = useState<"" | DealOwner>("");
+
+  function changeRegion(next: SalesRegion | "全体") {
+    setRegion(next);
+    // 切り替え先の地域にいない担当者で絞り込んだままだと0件になるため、外す
+    if (ownerFilter && next !== "全体" && !ownersOf(next).includes(ownerFilter)) setOwnerFilter("");
+  }
 
   // 「機関名で検索」ボタンを押した時だけ、HubSpot全体（このアプリに未取り込みの商談も含む）を検索する。
   // 常時HubSpotの医療機関を全件表示すると見づらくなるため、一覧はdealHearingシート登録済みのものに限定し、
@@ -1012,7 +1037,7 @@ export default function DealReportBoard({
   // 絞り込み・検索・並び替えの条件が変わったら1ページ目に戻す（前のページ番号のまま
   // 該当件数が減ると空白ページが表示されてしまうため）。
   const [page, setPage] = useState(1);
-  const filterSignature = JSON.stringify([search, sortKey, sortDir, periodField, periodFrom, periodTo, stageFilter, ownerFilter]);
+  const filterSignature = JSON.stringify([region, search, sortKey, sortDir, periodField, periodFrom, periodTo, stageFilter, ownerFilter]);
   const [prevFilterSignature, setPrevFilterSignature] = useState(filterSignature);
   if (filterSignature !== prevFilterSignature) {
     setPrevFilterSignature(filterSignature);
@@ -1072,7 +1097,7 @@ export default function DealReportBoard({
 
   // 個人の売上（確定売上）・受注件数（クローズ済み件数）を担当者別に集計
   const closedDeals = filtered.filter((d) => d.dealStage === "クローズ済み");
-  const revenueByOwner = DEAL_OWNERS.map((owner) => {
+  const revenueByOwner = regionOwners.map((owner) => {
     const ownerDeals = closedDeals.filter((d) => d.ownerName === owner);
     return {
       owner,
@@ -1082,7 +1107,7 @@ export default function DealReportBoard({
   });
 
   // 進捗レポート: 担当者別の取引ステージ内訳（現在の絞り込み条件を反映）と、受注率などの率。
-  const progressRows = [...DEAL_OWNERS, "全体"].map((owner) => {
+  const progressRows = [...regionOwners, "全体"].map((owner) => {
     const ownerDeals = owner === "全体" ? filtered : filtered.filter((d) => d.ownerName === owner);
     const stageCounts = DEAL_STAGES.map((s) => ({ stage: s, count: ownerDeals.filter((d) => d.dealStage === s).length }));
     const lostCount = ownerDeals.filter((d) => d.dealStage === LOST_STAGE).length;
@@ -1103,6 +1128,24 @@ export default function DealReportBoard({
 
   return (
     <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-medium text-foreground/50">地域:</span>
+        <div className="flex rounded-lg border border-border p-0.5">
+          {[...SALES_REGIONS, "全体" as const].map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => changeRegion(r)}
+              className={`rounded-md px-4 py-1 text-sm font-medium transition ${
+                region === r ? "bg-brand text-white" : "text-foreground/60 hover:bg-brand-light"
+              }`}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <CurrentPeriodStatus items={items} currentHalfTarget={currentHalfTarget} />
 
       <div className="grid gap-5 md:grid-cols-2">
@@ -1242,7 +1285,7 @@ export default function DealReportBoard({
                 className="rounded-lg border border-border px-3 py-1.5 text-sm outline-none focus:border-brand"
               >
                 <option value="">すべて</option>
-                {DEAL_OWNERS.map((o) => (
+                {regionOwners.map((o) => (
                   <option key={o} value={o}>
                     {o}
                   </option>
