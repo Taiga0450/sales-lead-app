@@ -1,7 +1,9 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 
-const ALLOWED_DOMAIN = process.env.ALLOWED_GOOGLE_DOMAIN;
+// ログインできるのは自社ドメインのGoogleアカウントだけ。環境変数にすると設定漏れで
+// 「誰でもログインできる」状態になりうるため、コードに固定している。
+const ALLOWED_DOMAIN = "oncall-japan.com";
 
 const GOOGLE_SCOPES = [
   "openid",
@@ -53,6 +55,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           access_type: "offline",
           prompt: "consent",
           scope: GOOGLE_SCOPES,
+          // Googleのアカウント選択画面を自社ドメインに絞る（表示上の絞り込み。判定はsignInコールバック）
+          hd: ALLOWED_DOMAIN,
         },
       },
     }),
@@ -63,9 +67,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   callbacks: {
     async signIn({ profile }) {
-      if (!ALLOWED_DOMAIN) return true;
-      const email = profile?.email ?? "";
-      return email.toLowerCase().endsWith(`@${ALLOWED_DOMAIN.toLowerCase()}`);
+      if (profile?.email_verified !== true) return false;
+      const email = profile.email ?? "";
+      return email.toLowerCase().endsWith(`@${ALLOWED_DOMAIN}`);
     },
     async jwt({ token, account }) {
       if (account) {

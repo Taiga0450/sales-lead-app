@@ -53,7 +53,6 @@ cp .env.local.example .env.local
 GOOGLE_CLIENT_ID=（手順4でコピーしたクライアントID）
 GOOGLE_CLIENT_SECRET=（手順4でコピーしたクライアントシークレット）
 NEXTAUTH_SECRET=（下記コマンドで生成した文字列）
-ALLOWED_GOOGLE_DOMAIN=oncall-japan.com
 ANTHROPIC_API_KEY=（手順6で発行したAPIキー）
 ```
 
