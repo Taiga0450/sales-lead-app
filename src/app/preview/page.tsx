@@ -11,14 +11,14 @@ import { deriveAssigneeOptions, type LeadRow } from "@/lib/leads";
 const LEADS: LeadRow[] = [
   {
     id: "l1",
-    医療機関名: "せたがや在宅クリニック",
+    医療機関名: "サンプル在宅クリニック",
     種別: "クリニック",
     電話番号: "03-1234-5678",
     住所: "東京都世田谷区若林1-2-3",
     地域: "東京都世田谷区",
     地域特徴: "高齢化率が高く在宅医療ニーズが増加傾向。競合の往診代行は少ない。",
-    メールアドレス: "info@example-setagaya.jp",
-    担当者: "森",
+    メールアドレス: "info@example.com",
+    担当者: "サンプル A",
     事業内容メモ: "在宅療養支援診療所。24時間対応を掲げているが夜間往診の実績は限定的。",
     適合度スコア: "5",
     規模スコア: "3",
@@ -39,14 +39,14 @@ const LEADS: LeadRow[] = [
   },
   {
     id: "l2",
-    医療機関名: "みなと往診クリニック",
+    医療機関名: "サンプル往診クリニック",
     種別: "クリニック",
     電話番号: "03-9876-5432",
     住所: "東京都港区芝浦4-5-6",
     地域: "東京都港区",
     地域特徴: "単身高齢者世帯が多いエリア。近隣に同業の在宅医療グループあり。",
-    メールアドレス: "contact@example-minato.jp",
-    担当者: "i.tomita",
+    メールアドレス: "contact@example.com",
+    担当者: "サンプル B",
     事業内容メモ: "訪問診療専門。医師2名体制で夜間・休日は近隣病院と連携中。",
     適合度スコア: "4",
     規模スコア: "2",
@@ -55,7 +55,7 @@ const LEADS: LeadRow[] = [
     ステータス: "商談獲得",
     送信日: "",
     架電日: "2026-08-04",
-    架電者: "t.mori@oncall-japan.com",
+    架電者: "sample-a@example.com",
     情報ソースURL: "https://example.com",
     メモ: "担当者と一度電話で話した",
     登録日: "2026-08-02T00:00:00.000Z",
@@ -67,7 +67,7 @@ const LEADS: LeadRow[] = [
   },
   {
     id: "l3",
-    医療機関名: "板橋中央病院",
+    医療機関名: "サンプル総合病院",
     種別: "病院",
     電話番号: "03-1111-2222",
     住所: "東京都板橋区大山1-1-1",
@@ -83,7 +83,7 @@ const LEADS: LeadRow[] = [
     ステータス: "契約医療機関",
     送信日: "2026-08-03",
     架電日: "2026-08-03",
-    架電者: "i.tomita@oncall-japan.com",
+    架電者: "sample-b@example.com",
     情報ソースURL: "https://example.com",
     メモ: "",
     登録日: "2026-07-28T00:00:00.000Z",
@@ -102,7 +102,7 @@ export default function PreviewPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Logo />
           <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700">
-            プレビュー（サンプルデータ・ログイン不要）
+            プレビュー（サンプルデータ）
           </span>
         </div>
       </header>

@@ -7,9 +7,9 @@ import type { MonthlyApoRow } from "@/lib/monthlyApo";
 const currentMonth = new Date().toISOString().slice(0, 7);
 
 const WAGES: StaffWageRow[] = [
-  { id: "w1", callerIdentity: "磯崎", hourlyWage: "1200", updatedAt: new Date().toISOString() },
-  { id: "w2", callerIdentity: "藤川", hourlyWage: "1100", updatedAt: new Date().toISOString() },
-  { id: "w3", callerIdentity: "大坪", hourlyWage: "1150", updatedAt: new Date().toISOString() },
+  { id: "w1", callerIdentity: "山田", hourlyWage: "1200", updatedAt: new Date().toISOString() },
+  { id: "w2", callerIdentity: "佐藤", hourlyWage: "1100", updatedAt: new Date().toISOString() },
+  { id: "w3", callerIdentity: "鈴木", hourlyWage: "1150", updatedAt: new Date().toISOString() },
 ];
 
 const ev = (day: string, startTime: string, endTime: string, names: string[], category: "IS" | "IS研修" = "IS") => ({
@@ -23,13 +23,13 @@ const ev = (day: string, startTime: string, endTime: string, names: string[], ca
 });
 
 const EVENTS: ShiftCalendarApiEvent[] = [
-  ev("02", "14:00", "17:00", ["磯崎"]),
-  ev("06", "10:00", "13:00", ["藤川", "大坪"], "IS研修"),
-  ev("09", "09:30", "12:00", ["磯崎様"]),
-  ev("14", "13:00", "16:00", ["大坪", "藤川"]),
-  ev("15", "13:00", "17:00", ["磯崎愁斗", "森"]),
-  ev("22", "10:00", "18:00", ["藤川", "大坪", "磯崎"]),
-  ev("28", "09:30", "12:00", ["藤川", "磯崎"]),
+  ev("02", "14:00", "17:00", ["山田"]),
+  ev("06", "10:00", "13:00", ["佐藤", "鈴木"], "IS研修"),
+  ev("09", "09:30", "12:00", ["山田様"]),
+  ev("14", "13:00", "16:00", ["鈴木", "佐藤"]),
+  ev("15", "13:00", "17:00", ["山田太郎", "田中"]),
+  ev("22", "10:00", "18:00", ["佐藤", "鈴木", "山田"]),
+  ev("28", "09:30", "12:00", ["佐藤", "山田"]),
 ];
 
 const BUDGETS: ShiftBudgetRow[] = [
@@ -59,12 +59,12 @@ const SLOTS: ShiftSlotRow[] = [
 ];
 
 const APO_COUNTS: MonthlyApoRow[] = [
-  { id: "a1", callerIdentity: "磯崎", month: currentMonth, apoCount: "4", updatedAt: new Date().toISOString() },
-  { id: "a2", callerIdentity: "藤川", month: currentMonth, apoCount: "2", updatedAt: new Date().toISOString() },
+  { id: "a1", callerIdentity: "山田", month: currentMonth, apoCount: "4", updatedAt: new Date().toISOString() },
+  { id: "a2", callerIdentity: "佐藤", month: currentMonth, apoCount: "2", updatedAt: new Date().toISOString() },
 ];
 
 /**
- * OAuth無しで見た目を確認するためのプレビュー（/preview配下はproxy.tsで認証をバイパスする）。
+ * 見た目を確認するためのプレビュー（サンプルデータのみ。閲覧にはログインが必要）。
  * 稼働時間は本来GoogleカレンダーAPI（管理者セッション必須）から取得するため、ここではサンプルの
  * シフト予定（表記ゆれ・研修・管理者を含む）を渡して、販管費・週ごとの表の見た目を確認する。
  */

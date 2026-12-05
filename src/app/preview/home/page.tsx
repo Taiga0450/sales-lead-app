@@ -9,7 +9,7 @@ import type { PeriodSummary } from "@/lib/homeStats";
 import type { PlanProgress } from "@/lib/callPlans";
 
 /**
- * ホーム画面の見た目確認用（ログイン不要・サンプルデータのみ。実データは出さない）。
+ * ホーム画面の見た目確認用（サンプルデータのみ・閲覧にはログインが必要。実データは出さない）。
  */
 const person = (name: string, type: "バイト" | "社員", hours: number, calls: number, calledLeads: number, apo: number) => ({
   name,
@@ -53,7 +53,7 @@ const PROGRESS: PlanProgress[] = [
   plan("1", "IS", "東京都", "台東区", 29, 18),
   plan("2", "IS", "東京都", "中央区", 21, 3),
   plan("3", "IS", "神奈川県", "川崎市", 54, 0, 0, "再架電"),
-  plan("4", "IS", "兵庫県", "", 100, 120, 3, "新拠点"),
+  plan("4", "IS", "埼玉県", "", 100, 120, 3, "重点"),
   plan("5", "IS", "千葉県", "船橋市", 50, 39, 1),
   plan("6", "movement", "神奈川県", "川崎市", 80, 40, 2),
   plan("7", "movement", "神奈川県", "横浜市", 30, 0),
