@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fromMedicalInfoInput, toMedicalInfoInput } from "@/lib/leads";
 
 /**
  * 在宅医療機関情報のメモ欄。架電の結果ではなく、架電前に見ておきたい医療機関の情報
- * （在宅の体制・医師数・診療時間など）を書く。架電メモとは別の列に保存し、HubSpotには送らない。
+ * （カルテ・患者人数・代行の利用など）を書く。架電メモとは別の列に保存し、HubSpotには送らない。
  */
 export default function MedicalInfoField({
   leadId,
@@ -17,7 +18,9 @@ export default function MedicalInfoField({
   canEdit?: boolean;
 }) {
   const router = useRouter();
-  const [value, setValue] = useState(info);
+  // 閲覧専用の人には、保存されている内容だけをそのまま見せる（テンプレートは出さない）。
+  const toInput = canEdit ? toMedicalInfoInput : (s: string) => s;
+  const [value, setValue] = useState(() => toInput(info));
   const [prevInfo, setPrevInfo] = useState(info);
   const [saving, setSaving] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -25,17 +28,22 @@ export default function MedicalInfoField({
   // 入力中に他の行の保存（router.refresh()）で文字が消えないよう、フォーカスが外れている間だけ同期する。
   if (info !== prevInfo) {
     setPrevInfo(info);
-    if (!focused) setValue(info);
+    if (!focused) setValue(toInput(info));
   }
 
   async function handleBlur() {
     setFocused(false);
-    if (!canEdit || value === info) return;
+    if (!canEdit) return;
+    const next = fromMedicalInfoInput(value);
+    if (next === info) {
+      setValue(toInput(info));
+      return;
+    }
     setSaving(true);
     const ok = await fetch(`/api/leads/${leadId}/status`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ medicalInfo: value }),
+      body: JSON.stringify({ medicalInfo: next }),
     }).then(
       (res) => res.ok,
       () => false,
@@ -63,8 +71,7 @@ export default function MedicalInfoField({
         onBlur={handleBlur}
         disabled={saving}
         readOnly={!canEdit}
-        rows={3}
-        placeholder={canEdit ? "在宅の体制・医師数・診療時間など" : ""}
+        rows={canEdit ? 4 : 2}
         className="w-full resize-y rounded-lg border border-teal-200 bg-teal-50/30 px-2 py-1.5 text-xs outline-none focus:border-teal-400 disabled:opacity-50"
       />
     </div>

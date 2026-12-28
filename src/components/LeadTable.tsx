@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { LeadRow } from "@/lib/leads";
-import { fromMemoInput, HEARING_STATUSES, LEAD_STATUSES, toMemoInput } from "@/lib/leads";
+import { HEARING_STATUSES, LEAD_STATUSES } from "@/lib/leads";
 import { getActingAsName } from "@/lib/actingAs";
 import ScoreBadge from "./ScoreBadge";
 import ShareRegiMemoField from "./ShareRegiMemoField";
@@ -221,9 +221,7 @@ function CallDateField({
 
 function CallMemoField({ leadId, memo, canEdit = true }: { leadId: string; memo: string; canEdit?: boolean }) {
   const router = useRouter();
-  // 閲覧専用の人には、保存されているメモだけをそのまま見せる（テンプレートは出さない）。
-  const toInput = canEdit ? toMemoInput : (m: string) => m;
-  const [value, setValue] = useState(() => toInput(memo));
+  const [value, setValue] = useState(memo);
   const [prevMemo, setPrevMemo] = useState(memo);
   const [saving, setSaving] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -232,28 +230,23 @@ function CallMemoField({ leadId, memo, canEdit = true }: { leadId: string; memo:
   // router.refresh()が入力途中の文字を消してしまう。フォーカスが外れている間だけ同期する。
   if (memo !== prevMemo) {
     setPrevMemo(memo);
-    if (!focused) setValue(toInput(memo));
+    if (!focused) setValue(memo);
   }
 
   async function handleBlur() {
     setFocused(false);
-    if (!canEdit) return;
-    const next = fromMemoInput(value);
-    if (next === memo) {
-      setValue(toInput(memo));
-      return;
-    }
+    if (value === memo) return;
     setSaving(true);
     const res = await fetch(`/api/leads/${leadId}/status`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ memo: next }),
+      body: JSON.stringify({ memo: value }),
     });
     setSaving(false);
     if (res.ok) {
       router.refresh();
     } else {
-      setValue(toInput(memo));
+      setValue(memo);
       window.alert("架電メモの更新に失敗しました。もう一度お試しください。");
     }
   }
@@ -267,7 +260,7 @@ function CallMemoField({ leadId, memo, canEdit = true }: { leadId: string; memo:
       onBlur={handleBlur}
       disabled={saving}
       readOnly={!canEdit}
-      rows={canEdit ? 4 : 2}
+      rows={2}
       placeholder="架電メモを入力"
       className={`w-full resize-none rounded-lg border px-2 py-1.5 text-xs outline-none focus:border-brand disabled:opacity-50 ${
         canEdit ? "border-border" : "border-border bg-zinc-50 text-foreground/60"

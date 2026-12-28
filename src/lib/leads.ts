@@ -72,20 +72,20 @@ export const LEAD_STATUSES = [
 export const HEARING_STATUSES = ["ヒアリング不可", "一部ヒアリング", "ヒアリング済み"] as const;
 export type HearingStatus = (typeof HEARING_STATUSES)[number];
 
-/** 架電メモが空のときに、入力欄へあらかじめ入れておくヒアリング項目。 */
-export const CALL_MEMO_TEMPLATE = ["・カルテ：", "・患者人数：", "・代行の利用：", "・担当者名："].join("\n");
+/** 在宅医療機関情報が空のときに、入力欄へあらかじめ入れておくヒアリング項目。 */
+export const MEDICAL_INFO_TEMPLATE = ["・カルテ：", "・患者人数：", "・代行の利用：", "・担当者名："].join("\n");
 
-/** 架電メモの入力欄に表示する文字。まだメモが無いリードにはテンプレートを出す。 */
-export function toMemoInput(memo: string): string {
-  return memo.trim() === "" ? CALL_MEMO_TEMPLATE : memo;
+/** 在宅医療機関情報の入力欄に表示する文字。まだ記入が無いリードにはテンプレートを出す。 */
+export function toMedicalInfoInput(info: string): string {
+  return info.trim() === "" ? MEDICAL_INFO_TEMPLATE : info;
 }
 
 /**
  * 入力欄の文字を保存用に直す。テンプレートのまま何も書かれていなければ空として扱い、
- * 欄を開いただけのリードに空のテンプレートが保存されたりHubSpotへ送られたりしないようにする。
+ * 欄を開いただけのリードに空のテンプレートが保存されないようにする。
  */
-export function fromMemoInput(value: string): string {
-  return value.trim() === CALL_MEMO_TEMPLATE ? "" : value;
+export function fromMedicalInfoInput(value: string): string {
+  return value.trim() === MEDICAL_INFO_TEMPLATE ? "" : value;
 }
 
 /**
