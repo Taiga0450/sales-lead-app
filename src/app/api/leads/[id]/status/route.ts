@@ -106,17 +106,20 @@ export async function POST(request: Request, ctx: RouteContext<"/api/leads/[id]/
     if (body.shareRegiMemo !== undefined) patch.シェアレジメモ = body.shareRegiMemo;
     if (body.medicalInfo !== undefined) patch.在宅医療機関情報 = body.medicalInfo;
     if (body.medicalInfoHeardAt !== undefined) patch.在宅医療機関情報_聞いた日時 = body.medicalInfoHeardAt;
+    // バイトメンバーは全員contact-sales@oncall-japan.comという共有アカウントでログインしているため、
+    // 記録者をセッションのメールアドレスのままにすると誰が入力したか分からなくなる。共有アカウント
+    // （または代理入力できる統括担当者）からの場合は、クライアントが申告した名前(onBehalfOfName)を
+    // 代わりに使う。
+    const onBehalfOfName = body.onBehalfOfName?.trim();
+    const useOnBehalfOf =
+      onBehalfOfName && (isSharedAccountEmail(callerEmail ?? "") || isSupervisorEmail(callerEmail ?? ""));
+    const recordedBy = useOnBehalfOf ? onBehalfOfName : (callerEmail ?? "");
     if (body.calledAt !== undefined) {
-      // バイトメンバーは全員contact-sales@oncall-japan.comという共有アカウントでログインしているため、
-      // 架電者をセッションのメールアドレスのまま記録すると誰が架電したか分からなくなる。共有アカウント
-      // （または代理入力できる統括担当者）からの場合は、クライアントが申告した名前(onBehalfOfName)を
-      // 代わりに使う。
-      const onBehalfOfName = body.onBehalfOfName?.trim();
-      const useOnBehalfOf =
-        onBehalfOfName && (isSharedAccountEmail(callerEmail ?? "") || isSupervisorEmail(callerEmail ?? ""));
       patch.架電日 = body.calledAt;
-      patch.架電者 = body.calledAt ? (useOnBehalfOf ? onBehalfOfName : (callerEmail ?? "")) : "";
+      patch.架電者 = body.calledAt ? recordedBy : "";
     }
+    // 日時や内容を消しただけのときは、もう一方がまだ残っている場合があるため入力者は変えない。
+    if (body.medicalInfo?.trim() || body.medicalInfoHeardAt) patch.在宅医療機関情報_入力者 = recordedBy;
     if (body.assignee !== undefined) patch.担当者 = body.assignee;
 
     const updated = await updateLead(accessToken, id, patch);

@@ -176,6 +176,7 @@ export default async function LeadDetailPage(props: PageProps<"/leads/[id]">) {
             <MedicalInfoHeardAtField
               leadId={lead.id}
               heardAt={lead.在宅医療機関情報_聞いた日時}
+              enteredBy={lead.在宅医療機関情報 || lead.在宅医療機関情報_聞いた日時 ? lead.在宅医療機関情報_入力者 : ""}
               canEdit={!isShareRegi}
             />
             <MemoField

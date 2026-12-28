@@ -66,6 +66,7 @@ export async function POST(request: Request) {
     ヒアリング状況: "",
     在宅医療機関情報: "",
     在宅医療機関情報_聞いた日時: "",
+    在宅医療機関情報_入力者: "",
   };
 
   try {

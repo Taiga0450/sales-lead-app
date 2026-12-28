@@ -380,6 +380,7 @@ function LeadListRow({
             leadId={lead.id}
             info={lead.在宅医療機関情報}
             heardAt={lead.在宅医療機関情報_聞いた日時}
+            enteredBy={lead.在宅医療機関情報_入力者}
             canEdit={canEdit}
           />
         </div>

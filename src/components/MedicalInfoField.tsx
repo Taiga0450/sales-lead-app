@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { getActingAsName } from "@/lib/actingAs";
 import MedicalInfoHeardAtField from "./MedicalInfoHeardAtField";
 import { fromMedicalInfoInput, toMedicalInfoInput } from "@/lib/leads";
 
@@ -13,11 +14,13 @@ export default function MedicalInfoField({
   leadId,
   info,
   heardAt,
+  enteredBy,
   canEdit = true,
 }: {
   leadId: string;
   info: string;
   heardAt: string;
+  enteredBy: string;
   canEdit?: boolean;
 }) {
   const router = useRouter();
@@ -46,7 +49,7 @@ export default function MedicalInfoField({
     const ok = await fetch(`/api/leads/${leadId}/status`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ medicalInfo: next }),
+      body: JSON.stringify({ medicalInfo: next, onBehalfOfName: getActingAsName() || undefined }),
     }).then(
       (res) => res.ok,
       () => false,
@@ -65,7 +68,12 @@ export default function MedicalInfoField({
       <span className="mb-0.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 text-[10px] font-semibold text-teal-700">
         在宅医療機関情報
       </span>
-      <MedicalInfoHeardAtField leadId={leadId} heardAt={heardAt} canEdit={canEdit} />
+      <MedicalInfoHeardAtField
+        leadId={leadId}
+        heardAt={heardAt}
+        enteredBy={info || heardAt ? enteredBy : ""}
+        canEdit={canEdit}
+      />
       <textarea
         aria-label="在宅医療機関情報"
         value={value}

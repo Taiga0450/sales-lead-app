@@ -40,6 +40,8 @@ export const LEAD_HEADERS = [
   "在宅医療機関情報",
   // 在宅医療機関情報を聞いた日時（YYYY-MM-DD HH:mm）
   "在宅医療機関情報_聞いた日時",
+  // 在宅医療機関情報（内容か日時）を最後に入力した人。架電者と同じ決め方で自動で入る
+  "在宅医療機関情報_入力者",
 ] as const;
 
 export type LeadField = (typeof LEAD_HEADERS)[number];
