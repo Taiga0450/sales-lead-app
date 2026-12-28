@@ -11,7 +11,8 @@ import AssigneeField from "./AssigneeField";
 import EnrichButton from "./EnrichButton";
 import DeleteLeadButton from "./DeleteLeadButton";
 import LeadInfoEditor from "./LeadInfoEditor";
-import HearingStatusButtons from "./HearingStatusButtons";
+import HearingStatusSelect from "./HearingStatusSelect";
+import MedicalInfoField from "./MedicalInfoField";
 
 const PHASE_SELECT_STYLE: Record<string, string> = {
   未活動: "bg-zinc-100 text-zinc-600",
@@ -288,7 +289,7 @@ const PHASE_ROW_STYLE: Record<string, string> = {
   対象外: "opacity-50 hover:bg-zinc-50",
 };
 
-const GRID_COLS = "grid-cols-[110px_100px_1.7fr_1.3fr_110px_1.3fr]";
+const GRID_COLS = "grid-cols-[110px_140px_1.6fr_1.3fr_110px_1.3fr]";
 
 /** 1ページに表示するリード件数。全件を一度に表示すると件数が多いときに見づらいため、ページ送りする。 */
 const PAGE_SIZE = 30;
@@ -327,7 +328,7 @@ function LeadListRow({
 
         <div onClick={(e) => e.stopPropagation()} className="flex flex-col gap-2">
           <PhaseSelect leadId={lead.id} status={lead.ステータス} canEdit={canEdit} />
-          <HearingStatusButtons leadId={lead.id} status={lead.ヒアリング状況} canEdit={canEdit} />
+          <HearingStatusSelect leadId={lead.id} status={lead.ヒアリング状況} canEdit={canEdit} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-1">
@@ -382,6 +383,7 @@ function LeadListRow({
         <div onClick={(e) => e.stopPropagation()} className="flex flex-col gap-1.5">
           <CallMemoField leadId={lead.id} memo={lead.メモ} canEdit={canEdit} />
           <ShareRegiMemoField leadId={lead.id} memo={lead.シェアレジメモ} />
+          <MedicalInfoField leadId={lead.id} info={lead.在宅医療機関情報} canEdit={canEdit} />
         </div>
       </div>
 
@@ -861,7 +863,7 @@ export default function LeadTable({
         <span>医療機関名</span>
         <span>医療機関の特色</span>
         <span>状況</span>
-        <span>架電メモ／シェアレジメモ</span>
+        <span>メモ</span>
       </div>
 
       <div className="flex flex-col">

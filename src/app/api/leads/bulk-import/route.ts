@@ -87,6 +87,7 @@ export async function POST(request: Request) {
       シェアレジメモ: "",
       HubSpot連携: "",
       ヒアリング状況: "",
+      在宅医療機関情報: "",
     });
   });
 

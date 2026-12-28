@@ -13,8 +13,8 @@ export default function MemoField({
 }: {
   leadId: string;
   memo: string;
-  /** どちらの列を更新するか。シェアレジ担当者用の欄は "shareRegiMemo" を渡す。 */
-  field?: "memo" | "shareRegiMemo";
+  /** どの列を更新するか。シェアレジ担当者用は "shareRegiMemo"、在宅医療機関情報は "medicalInfo" を渡す。 */
+  field?: "memo" | "shareRegiMemo" | "medicalInfo";
   placeholder?: string;
   readOnly?: boolean;
 }) {

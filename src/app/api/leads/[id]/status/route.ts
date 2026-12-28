@@ -26,6 +26,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/leads/[id]/
     hearingStatus?: string;
     memo?: string;
     shareRegiMemo?: string;
+    /** 在宅医療機関情報。 */
+    medicalInfo?: string;
     calledAt?: string;
     assignee?: string;
     name?: string;
@@ -97,6 +99,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/leads/[id]/
     if (body.hearingStatus !== undefined) patch.ヒアリング状況 = body.hearingStatus;
     if (body.memo !== undefined) patch.メモ = body.memo;
     if (body.shareRegiMemo !== undefined) patch.シェアレジメモ = body.shareRegiMemo;
+    if (body.medicalInfo !== undefined) patch.在宅医療機関情報 = body.medicalInfo;
     if (body.calledAt !== undefined) {
       // バイトメンバーは全員contact-sales@oncall-japan.comという共有アカウントでログインしているため、
       // 架電者をセッションのメールアドレスのまま記録すると誰が架電したか分からなくなる。共有アカウント

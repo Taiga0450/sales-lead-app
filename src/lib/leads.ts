@@ -36,6 +36,8 @@ export const LEAD_HEADERS = [
   "HubSpot連携",
   // 架電でどこまで聞けたか（HEARING_STATUSES）。空欄は未選択。HubSpotには送らない
   "ヒアリング状況",
+  // 架電前に見る医療機関の情報（在宅の体制など）の自由記入。HubSpotには送らない
+  "在宅医療機関情報",
 ] as const;
 
 export type LeadField = (typeof LEAD_HEADERS)[number];
