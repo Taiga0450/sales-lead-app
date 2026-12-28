@@ -65,6 +65,7 @@ export async function POST(request: Request) {
           下書きID: "",
           シェアレジメモ: "",
           HubSpot連携: "",
+          ヒアリング状況: "",
         } satisfies LeadRow;
       });
 

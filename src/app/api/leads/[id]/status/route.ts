@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/session";
 import { updateLead, LEAD_STATUSES } from "@/lib/google/sheets";
-import { EDITABLE_INFO_FIELDS, type EditableInfoField } from "@/lib/leads";
+import { EDITABLE_INFO_FIELDS, HEARING_STATUSES, type EditableInfoField } from "@/lib/leads";
 import { syncLeadToHubSpot } from "@/lib/hubspot";
 import { getSharedAccountKey, isSharedAccountEmail } from "@/lib/actingAs";
 import { appendShareRegiCall } from "@/lib/google/serviceSheets";
@@ -22,6 +22,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/leads/[id]/
 
   const body = (await request.json().catch(() => ({}))) as {
     status?: string;
+    /** ヒアリング状況。空文字は未選択に戻す。 */
+    hearingStatus?: string;
     memo?: string;
     shareRegiMemo?: string;
     calledAt?: string;
@@ -74,6 +76,9 @@ export async function POST(request: Request, ctx: RouteContext<"/api/leads/[id]/
   if (body.status && !LEAD_STATUSES.includes(body.status as (typeof LEAD_STATUSES)[number])) {
     return NextResponse.json({ error: "不正なステータスです" }, { status: 400 });
   }
+  if (body.hearingStatus && !HEARING_STATUSES.includes(body.hearingStatus as (typeof HEARING_STATUSES)[number])) {
+    return NextResponse.json({ error: "不正なヒアリング状況です" }, { status: 400 });
+  }
 
   // シェアレジの共有アカウントでは、シェアレジメモの保存＝架電として「誰が」架電したかを記録する。
   // 名前が無いと件数を集計できないため、画面上部のバナーで架電者を選ぶまで保存させない。
@@ -89,6 +94,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/leads/[id]/
   try {
     const patch: Record<string, string> = {};
     if (body.status) patch.ステータス = body.status;
+    if (body.hearingStatus !== undefined) patch.ヒアリング状況 = body.hearingStatus;
     if (body.memo !== undefined) patch.メモ = body.memo;
     if (body.shareRegiMemo !== undefined) patch.シェアレジメモ = body.shareRegiMemo;
     if (body.calledAt !== undefined) {

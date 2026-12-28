@@ -155,6 +155,7 @@ export async function executeCompetitorMerge(
     下書きID: "",
     シェアレジメモ: "",
     HubSpot連携: "",
+    ヒアリング状況: "",
   }));
   await appendLeads(accessToken, newRows);
 

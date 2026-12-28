@@ -34,6 +34,8 @@ export const LEAD_HEADERS = [
   "シェアレジメモ",
   // アプリ→HubSpotの反映結果。一致する医療機関がHubSpotに無く反映できなかった場合に「未反映」が入る
   "HubSpot連携",
+  // 架電でどこまで聞けたか（HEARING_STATUSES）。空欄は未選択。HubSpotには送らない
+  "ヒアリング状況",
 ] as const;
 
 export type LeadField = (typeof LEAD_HEADERS)[number];
@@ -60,6 +62,13 @@ export const LEAD_STATUSES = [
   "商談獲得",
   "契約医療機関",
 ] as const;
+
+/**
+ * ヒアリング状況。フェーズ（営業の進み具合）とは別に、架電でどこまで情報を聞けたかを表す。
+ * フェーズの「受付NG」と紛らわしくならないよう、聞けなかった場合は「ヒアリング不可」とする。
+ */
+export const HEARING_STATUSES = ["ヒアリング不可", "一部ヒアリング", "ヒアリング済み"] as const;
+export type HearingStatus = (typeof HEARING_STATUSES)[number];
 
 /** 架電メモが空のときに、入力欄へあらかじめ入れておくヒアリング項目。 */
 export const CALL_MEMO_TEMPLATE = ["・カルテ：", "・患者人数：", "・代行の利用：", "・担当者名："].join("\n");

@@ -36,6 +36,7 @@ const LEADS: LeadRow[] = [
     下書きID: "",
     シェアレジメモ: "",
     HubSpot連携: "未反映",
+    ヒアリング状況: "",
   },
   {
     id: "l2",
@@ -64,6 +65,7 @@ const LEADS: LeadRow[] = [
     下書きID: "draft123",
     シェアレジメモ: "",
     HubSpot連携: "",
+    ヒアリング状況: "",
   },
   {
     id: "l3",
@@ -92,6 +94,7 @@ const LEADS: LeadRow[] = [
     下書きID: "",
     シェアレジメモ: "",
     HubSpot連携: "",
+    ヒアリング状況: "",
   },
 ];
 

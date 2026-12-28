@@ -6,6 +6,7 @@ import { deriveAssigneeOptions } from "@/lib/leads";
 import { getSharedAccountKey } from "@/lib/actingAs";
 import ScoreBadge from "@/components/ScoreBadge";
 import StatusSelect from "@/components/StatusSelect";
+import HearingStatusButtons from "@/components/HearingStatusButtons";
 import CallToggle from "@/components/CallToggle";
 import MemoField from "@/components/MemoField";
 import AssigneeField from "@/components/AssigneeField";
@@ -46,7 +47,7 @@ export default async function LeadDetailPage(props: PageProps<"/leads/[id]">) {
               {lead.種別} ・ {lead.地域}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {isShareRegi ? (
               <span className="rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground/60">
                 {lead.ステータス || "未活動"}
@@ -58,6 +59,14 @@ export default async function LeadDetailPage(props: PageProps<"/leads/[id]">) {
                 <CallToggle leadId={lead.id} calledAt={lead.架電日} />
               </>
             )}
+            <div className="flex w-full justify-end">
+              <HearingStatusButtons
+                leadId={lead.id}
+                status={lead.ヒアリング状況}
+                canEdit={!isShareRegi}
+                layout="horizontal"
+              />
+            </div>
           </div>
         </div>
       </div>

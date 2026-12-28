@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { LeadRow } from "@/lib/leads";
-import { fromMemoInput, LEAD_STATUSES, toMemoInput } from "@/lib/leads";
+import { fromMemoInput, HEARING_STATUSES, LEAD_STATUSES, toMemoInput } from "@/lib/leads";
 import { getActingAsName } from "@/lib/actingAs";
 import ScoreBadge from "./ScoreBadge";
 import ShareRegiMemoField from "./ShareRegiMemoField";
@@ -11,6 +11,7 @@ import AssigneeField from "./AssigneeField";
 import EnrichButton from "./EnrichButton";
 import DeleteLeadButton from "./DeleteLeadButton";
 import LeadInfoEditor from "./LeadInfoEditor";
+import HearingStatusButtons from "./HearingStatusButtons";
 
 const PHASE_SELECT_STYLE: Record<string, string> = {
   未活動: "bg-zinc-100 text-zinc-600",
@@ -324,8 +325,9 @@ function LeadListRow({
           <CallDateField leadId={lead.id} calledAt={lead.架電日} calledBy={lead.架電者} canEdit={canEdit} />
         </div>
 
-        <div onClick={(e) => e.stopPropagation()}>
+        <div onClick={(e) => e.stopPropagation()} className="flex flex-col gap-2">
           <PhaseSelect leadId={lead.id} status={lead.ステータス} canEdit={canEdit} />
+          <HearingStatusButtons leadId={lead.id} status={lead.ヒアリング状況} canEdit={canEdit} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-1">
@@ -476,6 +478,8 @@ export default function LeadTable({
   // remounts this component with a fresh `key` whenever the selected list changes,
   // so switching lists always starts from the new preset instead of a stale filter.
   const [statusFilter, setStatusFilter] = useState<string>(presetFilter?.status ?? "all");
+  // "all"=すべて、"none"=未選択、それ以外はヒアリング状況の値
+  const [hearingFilter, setHearingFilter] = useState<string>("all");
   const [callFilter, setCallFilter] = useState<"all" | "called" | "not_called">(presetFilter?.call ?? "all");
   const [unsyncedOnly, setUnsyncedOnly] = useState(false);
   const [phaseCheckOnly, setPhaseCheckOnly] = useState(initialPhaseCheck);
@@ -535,6 +539,10 @@ export default function LeadTable({
     let rows = leads;
     if (statusFilter !== "all") {
       rows = rows.filter((lead) => (lead.ステータス || "未活動") === statusFilter);
+    }
+    if (hearingFilter !== "all") {
+      const wanted = hearingFilter === "none" ? "" : hearingFilter;
+      rows = rows.filter((lead) => lead.ヒアリング状況 === wanted);
     }
     if (callFilter === "called") {
       rows = rows.filter((lead) => Boolean(lead.架電日));
@@ -596,6 +604,7 @@ export default function LeadTable({
     unsyncedOnly,
     phaseCheckOnly,
     statusFilter,
+    hearingFilter,
     callFilter,
     regionFilter,
     keyword,
@@ -612,6 +621,7 @@ export default function LeadTable({
   const [page, setPage] = useState(1);
   const filterSignature = JSON.stringify([
     statusFilter,
+    hearingFilter,
     callFilter,
     regionFilter,
     keyword,
@@ -707,6 +717,21 @@ export default function LeadTable({
               {status}
             </option>
           ))}
+        </select>
+
+        <select
+          value={hearingFilter}
+          onChange={(e) => setHearingFilter(e.target.value)}
+          aria-label="ヒアリング状況で絞り込み"
+          className="rounded-lg border border-border px-3 py-1.5 text-sm outline-none focus:border-brand"
+        >
+          <option value="all">すべてのヒアリング状況</option>
+          {HEARING_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+          <option value="none">ヒアリング未選択</option>
         </select>
 
         <select

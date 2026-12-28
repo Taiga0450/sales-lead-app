@@ -48,7 +48,7 @@ const KNOWN_SPREADSHEET_ID =
 const SHEET_NAME = "leads";
 const ID_INDEX = LEAD_HEADERS.indexOf("id");
 const NAME_INDEX = LEAD_HEADERS.indexOf("医療機関名");
-const LEAD_LAST_COL = String.fromCharCode("A".charCodeAt(0) + LEAD_HEADERS.length - 1);
+const LEAD_LAST_COL = columnLetterAt(LEAD_HEADERS.length - 1);
 
 const LISTS_SHEET_NAME = "lists";
 // category（往診代行/シェアレジ）とsortOrder（並び順）は末尾に追加した列。既存行は空欄のままで、
@@ -144,6 +144,17 @@ async function syncHeaderAndFormatting(
     meta.data.sheets?.[0];
   const sheetId = target?.properties?.sheetId;
   const sheetTitle = target?.properties?.title ?? SHEET_NAME;
+
+  // 新しいシートは26列しかなく、足りないまま見出しを書くとエラーになるため先に列を増やす。
+  const missingColumns = LEAD_HEADERS.length - (target?.properties?.gridProperties?.columnCount ?? LEAD_HEADERS.length);
+  if (missingColumns > 0 && sheetId !== undefined && sheetId !== null) {
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId,
+      requestBody: {
+        requests: [{ appendDimension: { sheetId, dimension: "COLUMNS", length: missingColumns } }],
+      },
+    });
+  }
 
   await sheets.spreadsheets.values.update({
     spreadsheetId,
@@ -1302,8 +1313,16 @@ export async function getLeadById(accessToken: string, id: string): Promise<Lead
   return leads.find((lead) => lead.id === id) ?? null;
 }
 
+/** 0始まりの列番号を列名にする（25→Z、26→AA）。leadsタブは26列を超えるため2文字の列名も扱う。 */
 function columnLetterAt(index: number): string {
-  return String.fromCharCode("A".charCodeAt(0) + index);
+  let n = index + 1;
+  let s = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    s = String.fromCharCode(65 + rem) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
 }
 
 export async function updateLead(
