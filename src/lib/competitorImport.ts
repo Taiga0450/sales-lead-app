@@ -157,6 +157,7 @@ export async function executeCompetitorMerge(
     HubSpot連携: "",
     ヒアリング状況: "",
     在宅医療機関情報: "",
+    在宅医療機関情報_聞いた日時: "",
   }));
   await appendLeads(accessToken, newRows);
 

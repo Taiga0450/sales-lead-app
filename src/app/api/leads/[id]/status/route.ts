@@ -28,6 +28,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/leads/[id]/
     shareRegiMemo?: string;
     /** 在宅医療機関情報。 */
     medicalInfo?: string;
+    /** 在宅医療機関情報を聞いた日時（YYYY-MM-DD HH:mm）。空文字で消す。 */
+    medicalInfoHeardAt?: string;
     calledAt?: string;
     assignee?: string;
     name?: string;
@@ -81,6 +83,9 @@ export async function POST(request: Request, ctx: RouteContext<"/api/leads/[id]/
   if (body.hearingStatus && !HEARING_STATUSES.includes(body.hearingStatus as (typeof HEARING_STATUSES)[number])) {
     return NextResponse.json({ error: "不正なヒアリング状況です" }, { status: 400 });
   }
+  if (body.medicalInfoHeardAt && !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(body.medicalInfoHeardAt)) {
+    return NextResponse.json({ error: "聞いた日時の形式が不正です" }, { status: 400 });
+  }
 
   // シェアレジの共有アカウントでは、シェアレジメモの保存＝架電として「誰が」架電したかを記録する。
   // 名前が無いと件数を集計できないため、画面上部のバナーで架電者を選ぶまで保存させない。
@@ -100,6 +105,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/leads/[id]/
     if (body.memo !== undefined) patch.メモ = body.memo;
     if (body.shareRegiMemo !== undefined) patch.シェアレジメモ = body.shareRegiMemo;
     if (body.medicalInfo !== undefined) patch.在宅医療機関情報 = body.medicalInfo;
+    if (body.medicalInfoHeardAt !== undefined) patch.在宅医療機関情報_聞いた日時 = body.medicalInfoHeardAt;
     if (body.calledAt !== undefined) {
       // バイトメンバーは全員contact-sales@oncall-japan.comという共有アカウントでログインしているため、
       // 架電者をセッションのメールアドレスのまま記録すると誰が架電したか分からなくなる。共有アカウント

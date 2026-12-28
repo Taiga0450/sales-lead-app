@@ -38,6 +38,8 @@ export const LEAD_HEADERS = [
   "ヒアリング状況",
   // 架電前に見る医療機関の情報（在宅の体制など）の自由記入。HubSpotには送らない
   "在宅医療機関情報",
+  // 在宅医療機関情報を聞いた日時（YYYY-MM-DD HH:mm）
+  "在宅医療機関情報_聞いた日時",
 ] as const;
 
 export type LeadField = (typeof LEAD_HEADERS)[number];
@@ -71,6 +73,18 @@ export const LEAD_STATUSES = [
  */
 export const HEARING_STATUSES = ["ヒアリング不可", "一部ヒアリング", "ヒアリング済み"] as const;
 export type HearingStatus = (typeof HEARING_STATUSES)[number];
+
+/**
+ * シートの日時を datetime-local の形（YYYY-MM-DDTHH:mm）にする。シート側で日時として扱われると
+ * 「2026/12/28 9:05:00」のような表記に変わることがあるため、区切りや桁数の違いを吸収する。
+ * 日時として読めない値は空にする。
+ */
+export function toDateTimeInput(value: string): string {
+  const m = value.trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[T ]+(\d{1,2}):(\d{2})/);
+  if (!m) return "";
+  const p = (s: string) => s.padStart(2, "0");
+  return `${m[1]}-${p(m[2])}-${p(m[3])}T${p(m[4])}:${m[5]}`;
+}
 
 /** 在宅医療機関情報が空のときに、入力欄へあらかじめ入れておくヒアリング項目。 */
 export const MEDICAL_INFO_TEMPLATE = ["・カルテ：", "・患者人数：", "・代行の利用：", "・担当者名："].join("\n");

@@ -6,6 +6,7 @@ import { deriveAssigneeOptions } from "@/lib/leads";
 import { getSharedAccountKey } from "@/lib/actingAs";
 import ScoreBadge from "@/components/ScoreBadge";
 import StatusSelect from "@/components/StatusSelect";
+import MedicalInfoHeardAtField from "@/components/MedicalInfoHeardAtField";
 import HearingStatusSelect from "@/components/HearingStatusSelect";
 import CallToggle from "@/components/CallToggle";
 import MemoField from "@/components/MemoField";
@@ -172,6 +173,11 @@ export default async function LeadDetailPage(props: PageProps<"/leads/[id]">) {
 
           <div className="rounded-2xl border border-teal-200 bg-teal-50/30 p-5 shadow-sm">
             <h2 className="mb-3 font-bold text-teal-700">在宅医療機関情報</h2>
+            <MedicalInfoHeardAtField
+              leadId={lead.id}
+              heardAt={lead.在宅医療機関情報_聞いた日時}
+              canEdit={!isShareRegi}
+            />
             <MemoField
               leadId={lead.id}
               memo={lead.在宅医療機関情報}

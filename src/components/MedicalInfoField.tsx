@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import MedicalInfoHeardAtField from "./MedicalInfoHeardAtField";
 import { fromMedicalInfoInput, toMedicalInfoInput } from "@/lib/leads";
 
 /**
@@ -11,10 +12,12 @@ import { fromMedicalInfoInput, toMedicalInfoInput } from "@/lib/leads";
 export default function MedicalInfoField({
   leadId,
   info,
+  heardAt,
   canEdit = true,
 }: {
   leadId: string;
   info: string;
+  heardAt: string;
   canEdit?: boolean;
 }) {
   const router = useRouter();
@@ -62,6 +65,7 @@ export default function MedicalInfoField({
       <span className="mb-0.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 text-[10px] font-semibold text-teal-700">
         在宅医療機関情報
       </span>
+      <MedicalInfoHeardAtField leadId={leadId} heardAt={heardAt} canEdit={canEdit} />
       <textarea
         aria-label="在宅医療機関情報"
         value={value}

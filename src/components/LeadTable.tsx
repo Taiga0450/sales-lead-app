@@ -376,7 +376,12 @@ function LeadListRow({
         <div onClick={(e) => e.stopPropagation()} className="flex flex-col gap-1.5">
           <CallMemoField leadId={lead.id} memo={lead.メモ} canEdit={canEdit} />
           <ShareRegiMemoField leadId={lead.id} memo={lead.シェアレジメモ} />
-          <MedicalInfoField leadId={lead.id} info={lead.在宅医療機関情報} canEdit={canEdit} />
+          <MedicalInfoField
+            leadId={lead.id}
+            info={lead.在宅医療機関情報}
+            heardAt={lead.在宅医療機関情報_聞いた日時}
+            canEdit={canEdit}
+          />
         </div>
       </div>
 

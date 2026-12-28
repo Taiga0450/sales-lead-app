@@ -65,6 +65,7 @@ export async function POST(request: Request) {
     HubSpot連携: "",
     ヒアリング状況: "",
     在宅医療機関情報: "",
+    在宅医療機関情報_聞いた日時: "",
   };
 
   try {
