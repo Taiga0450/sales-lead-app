@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getActingAsName } from "@/lib/actingAs";
+import { fromMemoInput, toMemoInput } from "@/lib/leads";
 
 export default function MemoField({
   leadId,
@@ -17,7 +18,9 @@ export default function MemoField({
   placeholder?: string;
   readOnly?: boolean;
 }) {
-  const [value, setValue] = useState(memo);
+  // テンプレートを出すのはオンコール営業の架電メモだけ（シェアレジメモと閲覧専用の表示には出さない）。
+  const usesTemplate = field === "memo" && !readOnly;
+  const [value, setValue] = useState(() => (usesTemplate ? toMemoInput(memo) : memo));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -27,7 +30,7 @@ export default function MemoField({
     const res = await fetch(`/api/leads/${leadId}/status`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ [field]: value, onBehalfOfName: getActingAsName() || undefined }),
+      body: JSON.stringify({ [field]: usesTemplate ? fromMemoInput(value) : value, onBehalfOfName: getActingAsName() || undefined }),
     });
     setSaving(false);
     if (res.ok) {
@@ -54,7 +57,7 @@ export default function MemoField({
           setValue(e.target.value);
           setSaved(false);
         }}
-        rows={3}
+        rows={usesTemplate ? 5 : 3}
         placeholder={placeholder}
         className="rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-brand"
       />
